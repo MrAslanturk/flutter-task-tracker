@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_task_tracker/features/tasks/domain/task_filter.dart';
 import 'package:flutter_task_tracker/features/tasks/presentation/providers/task_provider.dart';
+import 'package:flutter_task_tracker/features/tasks/presentation/widgets/empty_tasks_view.dart';
+import 'package:flutter_task_tracker/features/tasks/presentation/widgets/task_card.dart';
 import 'package:flutter_task_tracker/features/tasks/presentation/widgets/task_stats_card.dart';
 
 class TasksPage extends ConsumerStatefulWidget {
@@ -92,7 +94,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
             const SizedBox(height: 16),
             Expanded(
               child: tasks.isEmpty
-                  ? const Center(child: Text('Henüz görev eklenmedi.'))
+                  ? const EmptyTasksView()
                   : ListView.separated(
                       itemCount: tasks.length,
                       separatorBuilder: (_, _) {
@@ -101,33 +103,18 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                       itemBuilder: (context, index) {
                         final task = tasks[index];
 
-                        return Card(
-                          child: ListTile(
-                            leading: Checkbox(
-                              value: task.isCompleted,
-                              onChanged: (_) {
-                                ref
-                                    .read(tasksProvider.notifier)
-                                    .toggleTask(task.id);
-                              },
-                            ),
-                            title: Text(
-                              task.title,
-                              style: TextStyle(
-                                decoration: task.isCompleted
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                              ),
-                            ),
-                            trailing: IconButton(
-                              onPressed: () {
-                                ref
-                                    .read(tasksProvider.notifier)
-                                    .deleteTask(task.id);
-                              },
-                              icon: const Icon(Icons.delete_outline),
-                            ),
-                          ),
+                        return TaskCard(
+                          task: task,
+                          onToggle: () {
+                            ref
+                                .read(tasksProvider.notifier)
+                                .toggleTask(task.id);
+                          },
+                          onDelete: () {
+                            ref
+                                .read(tasksProvider.notifier)
+                                .deleteTask(task.id);
+                          },
                         );
                       },
                     ),
