@@ -3,9 +3,18 @@ import 'package:flutter/material.dart';
 import '../../domain/task_stats.dart';
 
 class TaskStatsCard extends StatelessWidget {
-  const TaskStatsCard({required this.stats, super.key});
+  const TaskStatsCard({
+    required this.stats,
+    required this.totalLabel,
+    required this.activeLabel,
+    required this.completedLabel,
+    super.key,
+  });
 
   final TaskStats stats;
+  final String totalLabel;
+  final String activeLabel;
+  final String completedLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -14,11 +23,11 @@ class TaskStatsCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            _StatsItem(label: 'Toplam', value: stats.total),
+            _StatsItem(label: totalLabel, value: stats.total),
             _StatsDivider(),
-            _StatsItem(label: 'Aktif', value: stats.active),
+            _StatsItem(label: activeLabel, value: stats.active),
             _StatsDivider(),
-            _StatsItem(label: 'Tamamlanan', value: stats.completed),
+            _StatsItem(label: completedLabel, value: stats.completed),
           ],
         ),
       ),

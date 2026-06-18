@@ -11,7 +11,6 @@ class Task {
     this.isCompleted = false,
   });
 
-  // Görevin sadece bazı alanlarını değiştirirken yeni obje üretmek için kullanıyoruz.
   Task copyWith({
     String? id,
     String? title,
@@ -23,6 +22,24 @@ class Task {
       title: title ?? this.title,
       isCompleted: isCompleted ?? this.isCompleted,
       createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'isCompleted': isCompleted,
+      'createdAt': createdAt.toIso8601String(),
+    };
+  }
+
+  factory Task.fromMap(Map map) {
+    return Task(
+      id: map['id'],
+      title: map['title'],
+      isCompleted: map['isCompleted'] ?? false,
+      createdAt: DateTime.parse(map['createdAt']),
     );
   }
 }

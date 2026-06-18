@@ -14,31 +14,50 @@ class TaskCard extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onDelete;
 
+  static const double _radiusSM = 13;
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      child: ListTile(
-        leading: Checkbox(
-          value: task.isCompleted,
-          onChanged: (_) => onToggle(),
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Dismissible(
+      key: ValueKey(task.id),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => onDelete(),
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 21),
+        decoration: BoxDecoration(
+          color: colorScheme.error,
+          borderRadius: BorderRadius.circular(_radiusSM),
         ),
-        title: Text(
-          task.title,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-            color: task.isCompleted ? Colors.grey : null,
+        child: Icon(Icons.delete_outline, color: colorScheme.onError),
+      ),
+      child: Card(
+        elevation: 0,
+        child: ListTile(
+          leading: Checkbox(
+            value: task.isCompleted,
+            onChanged: (_) => onToggle(),
           ),
-        ),
-        subtitle: Text(
-          _formatCreatedAt(task.createdAt),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        trailing: IconButton(
-          onPressed: onDelete,
-          icon: const Icon(Icons.delete_outline),
+          title: Text(
+            task.title,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+              color: task.isCompleted
+                  ? colorScheme.onSurface.withValues(alpha: 0.45)
+                  : colorScheme.onSurface,
+            ),
+          ),
+          subtitle: Text(
+            _formatCreatedAt(task.createdAt),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          trailing: Icon(
+            Icons.chevron_left,
+            color: colorScheme.onSurface.withValues(alpha: 0.35),
+          ),
         ),
       ),
     );
