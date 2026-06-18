@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_task_tracker/features/tasks/domain/task_stats.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/task.dart';
@@ -29,6 +30,17 @@ final filteredTasksProvider = Provider<List<Task>>((ref) {
     case TaskFilter.completed:
       return tasks.where((task) => task.isCompleted).toList();
   }
+});
+
+final taskStatsProvider = Provider<TaskStats>((ref) {
+  final tasks = ref.watch(tasksProvider);
+
+  final completed = tasks.where((task) => task.isCompleted).length;
+  final active = tasks.length - completed;
+
+  // Bu provider sadece istatistik üretir.
+  // Asıl task datası tasksProvider içinde tutulur.
+  return TaskStats(total: tasks.length, active: active, completed: completed);
 });
 
 class TasksNotifier extends StateNotifier<List<Task>> {

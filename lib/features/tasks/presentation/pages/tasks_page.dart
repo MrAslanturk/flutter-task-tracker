@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_task_tracker/features/tasks/domain/task_filter.dart';
 import 'package:flutter_task_tracker/features/tasks/presentation/providers/task_provider.dart';
+import 'package:flutter_task_tracker/features/tasks/presentation/widgets/task_stats_card.dart';
 
 class TasksPage extends ConsumerStatefulWidget {
   const TasksPage({super.key});
@@ -28,6 +29,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   Widget build(BuildContext context) {
     final tasks = ref.watch(filteredTasksProvider);
     final selectedFilter = ref.watch(taskFilterProvider);
+    final stats = ref.watch(taskStatsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Task Tracker')),
@@ -35,6 +37,8 @@ class _TasksPageState extends ConsumerState<TasksPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            TaskStatsCard(stats: stats),
+            const SizedBox(height: 16),
             TextField(
               controller: _controller,
               onSubmitted: (_) => _addTask(),
