@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_task_tracker/features/tasks/domain/task_filter.dart';
 import 'package:flutter_task_tracker/features/tasks/presentation/providers/task_provider.dart';
 
 class TasksPage extends ConsumerStatefulWidget {
@@ -25,7 +26,8 @@ class _TasksPageState extends ConsumerState<TasksPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tasks = ref.watch(tasksProvider);
+    final tasks = ref.watch(filteredTasksProvider);
+    final selectedFilter = ref.watch(taskFilterProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Task Tracker')),
@@ -47,6 +49,42 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    label: const Text('Tümü'),
+                    selected: selectedFilter == TaskFilter.all,
+                    onSelected: (_) {
+                      ref.read(taskFilterProvider.notifier).state =
+                          TaskFilter.all;
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: const Text('Aktif'),
+                    selected: selectedFilter == TaskFilter.active,
+                    onSelected: (_) {
+                      ref.read(taskFilterProvider.notifier).state =
+                          TaskFilter.active;
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: const Text('Tamamlanan'),
+                    selected: selectedFilter == TaskFilter.completed,
+                    onSelected: (_) {
+                      ref.read(taskFilterProvider.notifier).state =
+                          TaskFilter.completed;
+                    },
+                  ),
+                ],
+              ),
+            ),
+
             const SizedBox(height: 16),
             Expanded(
               child: tasks.isEmpty

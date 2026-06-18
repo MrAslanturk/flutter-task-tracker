@@ -1,10 +1,34 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/task.dart';
+import '../../domain/task_filter.dart';
 
 final tasksProvider = StateNotifierProvider<TasksNotifier, List<Task>>((ref) {
   return TasksNotifier();
+});
+
+final taskFilterProvider = StateProvider<TaskFilter>((ref) {
+  // Başlangıçta tüm görevleri gösteriyoruz.
+  return TaskFilter.all;
+});
+
+final filteredTasksProvider = Provider<List<Task>>((ref) {
+  final tasks = ref.watch(tasksProvider);
+  final filter = ref.watch(taskFilterProvider);
+
+  // Ham task listesini seçili filtreye göre dönüştürüyoruz.
+  switch (filter) {
+    case TaskFilter.all:
+      return tasks;
+
+    case TaskFilter.active:
+      return tasks.where((task) => !task.isCompleted).toList();
+
+    case TaskFilter.completed:
+      return tasks.where((task) => task.isCompleted).toList();
+  }
 });
 
 class TasksNotifier extends StateNotifier<List<Task>> {
